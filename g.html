@@ -1,11 +1,1216 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <title>我的網站</title>
-    </head>
-    <body>
-        <h1>我的標題</h1>
-    </body>
-</html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小窩規劃師｜真實照片擺放規劃器 &amp; 靈感廣場</title>
+  <style>
+    :root {
+      --bg: #fdf8f3;
+      --card: #ffffff;
+      --ink: #3a312c;
+      --muted: #84756c;
+      --accent: #e07a5f;
+      --accent-soft: #fae6df;
+      --sage: #6b9080;
+      --sage-soft: #e6f0ec;
+      --border: #eadfd6;
+      --shadow: 0 10px 30px rgba(58, 49, 44, 0.08);
+      --radius: 16px;
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: rgba(253, 248, 243, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--card);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn-label {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    button:hover, .btn-label:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.sage {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+
+    .view { display: none; padding: 18px 20px 48px; max-width: 1380px; margin: 0 auto; }
+    .view.active { display: block; }
+
+    /* Editor layout */
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 270px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .editor-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 420px;
+      overflow: auto;
+      margin-top: 10px;
+    }
+
+    .thumb-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      text-align: center;
+      cursor: pointer;
+      background: #fffdfb;
+      transition: 0.15s;
+    }
+
+    .thumb-card:hover { border-color: var(--accent); }
+    .thumb-card img {
+      width: 100%;
+      height: 76px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: repeating-conic-gradient(#f3ece6 0% 25%, #fff 0% 50%) 50% / 14px 14px;
+    }
+
+    .thumb-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 4px;
+    }
+
+    /* Stage */
+    .stage-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f2e8df;
+      border: 1px solid var(--border);
+      user-select: none;
+      touch-action: none;
+    }
+
+    .stage-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .item {
+      position: absolute;
+      transform-origin: center center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .item:active { cursor: grabbing; }
+
+    .item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .item.style-sticker img {
+      filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff) drop-shadow(0 6px 10px rgba(0,0,0,0.18));
+    }
+
+    .item.style-badge img {
+      border-radius: 999px;
+      border: 4px solid #fff;
+      object-fit: cover;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+    }
+
+    .item.selected {
+      outline: 2.5px dashed var(--accent);
+      outline-offset: 3px;
+    }
+
+    .handle-resize, .handle-rotate {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      display: none;
+    }
+
+    .item.selected .handle-resize,
+    .item.selected .handle-rotate { display: block; }
+
+    .handle-resize {
+      right: -9px;
+      bottom: -9px;
+      background: var(--accent);
+      cursor: nwse-resize;
+    }
+
+    .handle-rotate {
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--sage);
+      cursor: grab;
+    }
+
+    .ctrl-row {
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    .ctrl-row label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .ctrl-row input[type="range"] { width: 100%; }
+
+    .style-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .style-pills button {
+      justify-content: center;
+      padding: 6px 4px;
+      font-size: 0.8rem;
+    }
+
+    .style-pills button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Community / Gallery */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .masonry {
+      column-count: 3;
+      column-gap: 16px;
+    }
+
+    @media (max-width: 1020px) { .masonry { column-count: 2; } }
+    @media (max-width: 640px) { .masonry { column-count: 1; } }
+
+    .post-card {
+      break-inside: avoid;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .post-card img.preview {
+      width: 100%;
+      display: block;
+      cursor: pointer;
+      background: #f5ede6;
+    }
+
+    .post-body { padding: 12px 14px; }
+    .post-title { font-weight: 700; margin: 0 0 4px; }
+    .post-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
+    .post-footer {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Modals */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0;
+      max-width: 720px;
+      width: calc(100% - 28px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    dialog::backdrop { background: rgba(34, 27, 24, 0.55); }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .modal-body { padding: 16px 18px; max-height: 75vh; overflow: auto; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      background: #fffdfb;
+    }
+
+    .comment-item {
+      background: var(--bg);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: 0.25s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>🧸</span>
+      <span>小窩規劃師</span>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-view="editor">🎨 我的擺放畫布</button>
+      <button class="nav-tab" data-view="community">🌟 靈感廣場</button>
+    </nav>
+
+    <div class="actions">
+      <button id="btnAutoArrange">✨ 幫我自動擺好</button>
+      <button id="btnDownloadPng" class="sage">📸 下載 PNG</button>
+      <button id="btnOpenPublish" class="primary">🚀 發佈到靈感廣場</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: EDITOR -->
+  <section id="view-editor" class="view active">
+    <div class="editor-grid">
+      <!-- Left: Photos & Gallery -->
+      <aside class="panel">
+        <h3>📷 場景與周邊照片</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label class="btn-label">
+            🛏️ 上傳床／櫃子照片
+            <input type="file" id="bgUpload" accept="image/*" hidden />
+          </label>
+          <label class="btn-label">
+            🧸 多選上傳娃娃／周邊
+            <input type="file" id="itemUpload" accept="image/*" multiple hidden />
+          </label>
+          <div style="display:flex; gap:6px;">
+            <button id="demoBed" style="flex:1; justify-content:center; font-size:0.8rem;">示範・床頭</button>
+            <button id="demoShelf" style="flex:1; justify-content:center; font-size:0.8rem;">示範・展示櫃</button>
+          </div>
+        </div>
+        <div class="gallery" id="gallery"></div>
+      </aside>
+
+      <!-- Center: Stage -->
+      <main class="stage-wrap">
+        <div class="stage" id="stage">
+          <img id="stageBg" class="stage-bg" alt="場景背景" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:0.85rem; color:var(--muted);">
+          <span>💡 點擊左側照片加入畫布；拖曳移動、右下角縮放、上方綠點旋轉。</span>
+          <button id="btnClearItems" style="padding:5px 10px; font-size:0.8rem;">清空畫布物品</button>
+        </div>
+      </main>
+
+      <!-- Right: Inspector -->
+      <aside class="panel" id="inspector">
+        <h3>🎛️ 選中物件調整</h3>
+        <div id="noSelection" style="color:var(--muted); font-size:0.88rem;">
+          尚未選取娃娃或周邊。點擊畫布上的物件即可調整樣式與圖層。
+        </div>
+        <div id="selectionControls" style="display:none;">
+          <div class="ctrl-row">
+            <label>邊框樣式</label>
+            <div class="style-pills">
+              <button data-style="raw">原始</button>
+              <button data-style="sticker">貼紙白邊</button>
+              <button data-style="badge">圓形徽章</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <label><span>大小</span><span id="valSize">100%</span></label>
+            <input type="range" id="rngSize" min="40" max="260" value="100" />
+          </div>
+          <div class="ctrl-row">
+            <label><span>旋轉角度</span><span id="valRot">0°</span></label>
+            <input type="range" id="rngRot" min="-180" max="180" value="0" />
+          </div>
+          <div class="ctrl-row">
+            <label><span>陰影強度</span><span id="valShadow">35%</span></label>
+            <input type="range" id="rngShadow" min="0" max="100" value="35" />
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="btnFlip" style="flex:1; justify-content:center;">↔️ 鏡像</button>
+            <button id="btnFront" style="flex:1; justify-content:center;">⬆️ 上移</button>
+            <button id="btnBack" style="flex:1; justify-content:center;">⬇️ 下移</button>
+            <button id="btnDelete" style="width:100%; justify-content:center; color:#b43b2a;">🗑️ 移除</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 2: COMMUNITY -->
+  <section id="view-community" class="view">
+    <div class="toolbar">
+      <div class="chips" id="categoryChips">
+        <button class="chip active" data-cat="全部">全部</button>
+        <button class="chip" data-cat="床頭娃娃">床頭娃娃</button>
+        <button class="chip" data-cat="展示櫃">展示櫃</button>
+        <button class="chip" data-cat="洞洞板">洞洞板</button>
+        <button class="chip" data-cat="盲盒立牌">盲盒立牌</button>
+      </div>
+      <select id="sortSelect" style="padding:7px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card);">
+        <option value="new">最新發佈</option>
+        <option value="likes">最多愛心</option>
+      </select>
+    </div>
+    <div class="masonry" id="masonry"></div>
+  </section>
+
+  <!-- PUBLISH MODAL -->
+  <dialog id="publishModal">
+    <div class="modal-head">
+      <span>🚀 發佈到靈感廣場</span>
+      <button onclick="publishModal.close()">✕</button>
+    </div>
+    <div class="modal-body">
+      <img id="publishPreview" style="width:100%; border-radius:12px; margin-bottom:12px; border:1px solid var(--border);" alt="合成預覽" />
+      <div class="field">
+        <label>作品標題</label>
+        <input id="pubTitle" placeholder="例如：奶油風床頭娃娃排排坐" />
+      </div>
+      <div class="field">
+        <label>分類</label>
+        <select id="pubCat">
+          <option value="床頭娃娃">床頭娃娃</option>
+          <option value="展示櫃">展示櫃</option>
+          <option value="洞洞板">洞洞板</option>
+          <option value="盲盒立牌">盲盒立牌</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>暱稱</label>
+        <input id="pubAuthor" placeholder="例如：小窩旅人" />
+      </div>
+      <div class="field">
+        <label>擺放心得</label>
+        <textarea id="pubNote" rows="2" placeholder="分享你的分層或防塵小技巧..."></textarea>
+      </div>
+      <button id="btnConfirmPublish" class="primary" style="width:100%; justify-content:center;">確認發佈</button>
+    </div>
+  </dialog>
+
+  <!-- DETAIL MODAL -->
+  <dialog id="detailModal">
+    <div class="modal-head">
+      <span id="detailTitle">作品詳情</span>
+      <button onclick="detailModal.close()">✕</button>
+    </div>
+    <div class="modal-body">
+      <img id="detailImg" style="width:100%; border-radius:12px; margin-bottom:10px;" alt="" />
+      <div id="detailMeta" style="font-size:0.88rem; color:var(--muted); margin-bottom:8px;"></div>
+      <p id="detailNote" style="margin:0 0 14px;"></p>
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <button id="detailLikeBtn">❤️ 讚 <span id="detailLikeCount">0</span></button>
+        <button id="detailApplyBtn" class="sage">✨ 套用這個場景靈感</button>
+      </div>
+      <h4 style="margin:0 0 8px;">💬 留言交流</h4>
+      <div id="detailComments"></div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <input id="commentInput" placeholder="留一句可愛的稱讚或擺放建議..." style="flex:1; padding:8px 10px; border:1px solid var(--border); border-radius:10px;" />
+        <button id="btnSendComment" class="primary">送出</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'room_planner_state_v1';
+    const POSTS_KEY = 'room_planner_posts_v1';
+
+    // Helper: generate crisp SVG DataURLs for demo scenes & plushies
+    const svgUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+
+    const DEMO_SCENES = {
+      bed: svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 625">
+        <rect width="1000" height="625" fill="#f7efe6"/>
+        <rect x="0" y="420" width="1000" height="205" fill="#e6d6c5"/>
+        <rect x="140" y="130" width="720" height="230" rx="22" fill="#d9b99b"/>
+        <rect x="170" y="160" width="660" height="170" rx="14" fill="#ecd5be"/>
+        <rect x="120" y="340" width="760" height="170" rx="18" fill="#fffdf9"/>
+        <rect x="210" y="295" width="250" height="95" rx="28" fill="#fff"/>
+        <rect x="540" y="295" width="250" height="95" rx="28" fill="#fff"/>
+      </svg>`),
+      shelf: svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 625">
+        <rect width="1000" height="625" fill="#f3ebe2"/>
+        <rect x="160" y="55" width="680" height="535" rx="14" fill="#ead8c6" stroke="#cbb097" stroke-width="10"/>
+        <rect x="180" y="215" width="640" height="18" fill="#c9a88a"/>
+        <rect x="180" y="390" width="640" height="18" fill="#c9a88a"/>
+        <rect x="180" y="555" width="640" height="18" fill="#c9a88a"/>
+      </svg>`)
+    };
+
+    const DEMO_GALLERY = [
+      { id: 'p1', name: '奶油熊娃娃', src: svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+        <circle cx="52" cy="54" r="24" fill="#cfa27e"/><circle cx="148" cy="54" r="24" fill="#cfa27e"/>
+        <ellipse cx="100" cy="115" rx="58" ry="62" fill="#dfb794"/>
+        <circle cx="80" cy="105" r="7" fill="#3a312c"/><circle cx="120" cy="105" r="7" fill="#3a312c"/>
+        <ellipse cx="100" cy="124" rx="16" ry="12" fill="#fff5eb"/><circle cx="100" cy="120" r="6" fill="#3a312c"/>
+      </svg>`) },
+      { id: 'p2', name: '薄荷貓立牌', src: svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+        <rect x="46" y="24" width="108" height="136" rx="14" fill="#d8efe8" stroke="#6b9080" stroke-width="5"/>
+        <polygon points="68,82 84,54 98,82" fill="#6b9080"/><polygon points="102,82 116,54 132,82" fill="#6b9080"/>
+        <circle cx="100" cy="94" r="34" fill="#fff"/><circle cx="88" cy="92" r="4" fill="#3a312c"/><circle cx="112" cy="92" r="4" fill="#3a312c"/>
+        <rect x="34" y="162" width="132" height="18" rx="6" fill="#6b9080"/>
+      </svg>`) },
+      { id: 'p3', name: '珊瑚徽章', src: svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="74" fill="#e07a5f"/><circle cx="100" cy="100" r="58" fill="#fae6df"/>
+        <path d="M100 60 L112 86 L140 90 L120 110 L125 138 L100 124 L75 138 L80 110 L60 90 L88 86 Z" fill="#e07a5f"/>
+      </svg>`) },
+      { id: 'p4', name: '蜜桃盲盒', src: svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+        <rect x="52" y="88" width="96" height="84" rx="14" fill="#f4b69c"/>
+        <circle cx="100" cy="72" r="42" fill="#ffe5d9"/><circle cx="86" cy="70" r="5" fill="#3a312c"/><circle cx="114" cy="70" r="5" fill="#3a312c"/>
+      </svg>`) }
+    ];
+
+    const DEFAULT_POSTS = [
+      {
+        id: 'seed-1',
+        title: '奶油風床頭娃娃排排坐',
+        category: '床頭娃娃',
+        author: '柚子',
+        note: '大娃娃靠枕頭、小立牌放最前面拍照剛剛好。',
+        image: DEMO_SCENES.bed,
+        bg: DEMO_SCENES.bed,
+        likes: 28,
+        createdAt: Date.now() - 3600000 * 5,
+        comments: [{ author: '阿咪', text: '色系好療癒！' }]
+      },
+      {
+        id: 'seed-2',
+        title: '三層木櫃防塵展示區',
+        category: '展示櫃',
+        author: '森森',
+        note: '上層放輕量娃娃、中層放盲盒、下層放畫冊。',
+        image: DEMO_SCENES.shelf,
+        bg: DEMO_SCENES.shelf,
+        likes: 41,
+        createdAt: Date.now() - 3600000 * 2,
+        comments: []
+      }
+    ];
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      bg: DEMO_SCENES.bed,
+      gallery: DEMO_GALLERY,
+      items: [
+        { id: 'i1', src: DEMO_GALLERY[0].src, x: 26, y: 42, size: 135, rot: -4, flip: false, shadow: 40, style: 'sticker' },
+        { id: 'i2', src: DEMO_GALLERY[1].src, x: 54, y: 48, size: 115, rot: 3, flip: false, shadow: 35, style: 'raw' },
+        { id: 'i3', src: DEMO_GALLERY[2].src, x: 70, y: 34, size: 84, rot: 8, flip: false, shadow: 30, style: 'badge' }
+      ],
+      selectedId: null
+    };
+
+    let posts = JSON.parse(localStorage.getItem(POSTS_KEY) || 'null') || DEFAULT_POSTS;
+    let activeCategory = '全部';
+    let activePostId = null;
+
+    const stage = document.getElementById('stage');
+    const stageBg = document.getElementById('stageBg');
+    const galleryEl = document.getElementById('gallery');
+    const toastEl = document.getElementById('toast');
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function savePosts() {
+      try { localStorage.setItem(POSTS_KEY, JSON.stringify(posts)); } catch (e) {}
+    }
+
+    function renderGallery() {
+      galleryEl.innerHTML = '';
+      state.gallery.forEach(g => {
+        const div = document.createElement('div');
+        div.className = 'thumb-card';
+        div.innerHTML = `<img src="${g.src}" alt="${g.name}" /><span>${g.name}</span>`;
+        div.onclick = () => addItemToStage(g.src);
+        galleryEl.appendChild(div);
+      });
+    }
+
+    function addItemToStage(src) {
+      const id = 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      state.items.push({
+        id, src,
+        x: 35 + Math.random() * 25,
+        y: 35 + Math.random() * 25,
+        size: 120,
+        rot: 0,
+        flip: false,
+        shadow: 35,
+        style: 'sticker'
+      });
+      state.selectedId = id;
+      saveState();
+      renderStage();
+      syncInspector();
+    }
+
+    function renderStage() {
+      stageBg.src = state.bg;
+      stage.querySelectorAll('.item').forEach(el => el.remove());
+
+      state.items.forEach((it, idx) => {
+        const el = document.createElement('div');
+        el.className = `item style-${it.style || 'raw'} ${state.selectedId === it.id ? 'selected' : ''}`;
+        el.style.left = it.x + '%';
+        el.style.top = it.y + '%';
+        el.style.width = it.size + 'px';
+        el.style.height = it.size + 'px';
+        el.style.zIndex = idx + 2;
+        el.style.transform = `translate(-50%, -50%) rotate(${it.rot}deg) scaleX(${it.flip ? -1 : 1})`;
+
+        const img = document.createElement('img');
+        img.src = it.src;
+        if (it.style === 'raw' && it.shadow > 0) {
+          img.style.filter = `drop-shadow(0 8px 14px rgba(0,0,0,${(it.shadow / 100) * 0.55}))`;
+        }
+
+        const rHandle = document.createElement('div');
+        rHandle.className = 'handle-resize';
+        const rotHandle = document.createElement('div');
+        rotHandle.className = 'handle-rotate';
+
+        el.append(img, rotHandle, rHandle);
+
+        // Pointer drag
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          state.selectedId = it.id;
+          // bring to top
+          state.items.splice(idx, 1);
+          state.items.push(it);
+          syncInspector();
+          renderStage();
+
+          const rect = stage.getBoundingClientRect();
+          const mode = e.target === rHandle ? 'resize' : e.target === rotHandle ? 'rotate' : 'move';
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const startSize = it.size;
+          const startRot = it.rot;
+          const centerX = rect.left + (it.x / 100) * rect.width;
+          const centerY = rect.top + (it.y / 100) * rect.height;
+
+          function onMove(ev) {
+            if (mode === 'move') {
+              const dx = ((ev.clientX - startX) / rect.width) * 100;
+              const dy = ((ev.clientY - startY) / rect.height) * 100;
+              it.x = Math.max(5, Math.min(95, it.x + dx));
+              it.y = Math.max(5, Math.min(95, it.y + dy));
+              el.style.left = it.x + '%';
+              el.style.top = it.y + '%';
+            } else if (mode === 'resize') {
+              const delta = Math.max(ev.clientX - startX, ev.clientY - startY);
+              it.size = Math.max(40, Math.min(280, startSize + delta));
+              el.style.width = it.size + 'px';
+              el.style.height = it.size + 'px';
+              rngSize.value = it.size;
+              valSize.textContent = it.size + 'px';
+            } else if (mode === 'rotate') {
+              const deg = (Math.atan2(ev.clientY - centerY, ev.clientX - centerX) * 180) / Math.PI + 90;
+              it.rot = Math.round(deg);
+              el.style.transform = `translate(-50%, -50%) rotate(${it.rot}deg) scaleX(${it.flip ? -1 : 1})`;
+              rngRot.value = it.rot;
+              valRot.textContent = it.rot + '°';
+            }
+          }
+
+          function onUp() {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            saveState();
+          }
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+
+        stage.appendChild(el);
+      });
+    }
+
+    stage.addEventListener('pointerdown', () => {
+      state.selectedId = null;
+      syncInspector();
+      renderStage();
+    });
+
+    // Inspector
+    const noSelection = document.getElementById('noSelection');
+    const selectionControls = document.getElementById('selectionControls');
+    const rngSize = document.getElementById('rngSize');
+    const rngRot = document.getElementById('rngRot');
+    const rngShadow = document.getElementById('rngShadow');
+    const valSize = document.getElementById('valSize');
+    const valRot = document.getElementById('valRot');
+    const valShadow = document.getElementById('valShadow');
+
+    function getSelected() {
+      return state.items.find(i => i.id === state.selectedId);
+    }
+
+    function syncInspector() {
+      const it = getSelected();
+      if (!it) {
+        noSelection.style.display = 'block';
+        selectionControls.style.display = 'none';
+        return;
+      }
+      noSelection.style.display = 'none';
+      selectionControls.style.display = 'block';
+      rngSize.value = it.size;
+      rngRot.value = it.rot;
+      rngShadow.value = it.shadow;
+      valSize.textContent = it.size + 'px';
+      valRot.textContent = it.rot + '°';
+      valShadow.textContent = it.shadow + '%';
+      document.querySelectorAll('.style-pills button').forEach(b => {
+        b.classList.toggle('active', b.dataset.style === it.style);
+      });
+    }
+
+    document.querySelectorAll('.style-pills button').forEach(btn => {
+      btn.onclick = () => {
+        const it = getSelected();
+        if (!it) return;
+        it.style = btn.dataset.style;
+        saveState();
+        syncInspector();
+        renderStage();
+      };
+    });
+
+    rngSize.oninput = () => {
+      const it = getSelected();
+      if (!it) return;
+      it.size = Number(rngSize.value);
+      valSize.textContent = it.size + 'px';
+      renderStage();
+      saveState();
+    };
+
+    rngRot.oninput = () => {
+      const it = getSelected();
+      if (!it) return;
+      it.rot = Number(rngRot.value);
+      valRot.textContent = it.rot + '°';
+      renderStage();
+      saveState();
+    };
+
+    rngShadow.oninput = () => {
+      const it = getSelected();
+      if (!it) return;
+      it.shadow = Number(rngShadow.value);
+      valShadow.textContent = it.shadow + '%';
+      renderStage();
+      saveState();
+    };
+
+    document.getElementById('btnFlip').onclick = () => {
+      const it = getSelected();
+      if (!it) return;
+      it.flip = !it.flip;
+      renderStage();
+      saveState();
+    };
+
+    document.getElementById('btnFront').onclick = () => {
+      const idx = state.items.findIndex(i => i.id === state.selectedId);
+      if (idx >= 0 && idx < state.items.length - 1) {
+        const [it] = state.items.splice(idx, 1);
+        state.items.splice(idx + 1, 0, it);
+        renderStage();
+        saveState();
+      }
+    };
+
+    document.getElementById('btnBack').onclick = () => {
+      const idx = state.items.findIndex(i => i.id === state.selectedId);
+      if (idx > 0) {
+        const [it] = state.items.splice(idx, 1);
+        state.items.splice(idx - 1, 0, it);
+        renderStage();
+        saveState();
+      }
+    };
+
+    document.getElementById('btnDelete').onclick = () => {
+      state.items = state.items.filter(i => i.id !== state.selectedId);
+      state.selectedId = null;
+      syncInspector();
+      renderStage();
+      saveState();
+    };
+
+    document.getElementById('btnClearItems').onclick = () => {
+      state.items = [];
+      state.selectedId = null;
+      syncInspector();
+      renderStage();
+      saveState();
+    };
+
+    // File uploads with canvas compression
+    function readCompressed(file, maxSide, cb) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const isPng = file.type === 'image/png';
+          cb(c.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.85));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('bgUpload').onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      readCompressed(f, 1280, (url) => {
+        state.bg = url;
+        saveState();
+        renderStage();
+        toast('已更新場景照片');
+      });
+    };
+
+    document.getElementById('itemUpload').onchange = (e) => {
+      const files = [...e.target.files];
+      files.forEach(f => {
+        readCompressed(f, 512, (url) => {
+          state.gallery.unshift({ id: 'g-' + Date.now() + Math.random(), name: f.name.replace(/\.[^.]+$/, ''), src: url });
+          saveState();
+          renderGallery();
+          addItemToStage(url);
+        });
+      });
+      toast(`已加入 ${files.length} 張周邊照片`);
+    };
+
+    document.getElementById('demoBed').onclick = () => { state.bg = DEMO_SCENES.bed; saveState(); renderStage(); };
+    document.getElementById('demoShelf').onclick = () => { state.bg = DEMO_SCENES.shelf; saveState(); renderStage(); };
+
+    document.getElementById('btnAutoArrange').onclick = () => {
+      const n = state.items.length;
+      if (!n) return toast('先放幾張娃娃或周邊到畫布吧');
+      state.items.forEach((it, idx) => {
+        const cols = Math.min(n, 4);
+        const row = Math.floor(idx / cols);
+        const col = idx % cols;
+        it.x = 20 + (col * 60) / Math.max(1, cols - 1 || 1);
+        it.y = 42 + row * 24;
+        it.rot = (idx % 2 === 0 ? -1 : 1) * 4;
+      });
+      saveState();
+      renderStage();
+      toast('已幫你排整齊囉！');
+    };
+
+    // Export composite PNG
+    function loadImg(src) {
+      return new Promise((res) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => res(img);
+        img.onerror = () => res(null);
+        img.src = src;
+      });
+    }
+
+    async function exportCompositeDataUrl() {
+      const W = 1200, H = 750;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      const bgImg = await loadImg(state.bg);
+      if (bgImg) ctx.drawImage(bgImg, 0, 0, W, H);
+
+      const stageRect = stage.getBoundingClientRect();
+      const ratio = W / stageRect.width;
+
+      for (const it of state.items) {
+        const img = await loadImg(it.src);
+        if (!img) continue;
+        const size = it.size * ratio;
+        const cx = (it.x / 100) * W;
+        const cy = (it.y / 100) * H;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((it.rot * Math.PI) / 180);
+        ctx.scale(it.flip ? -1 : 1, 1);
+        if (it.shadow > 0) {
+          ctx.shadowColor = `rgba(0,0,0,${(it.shadow / 100) * 0.45})`;
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 8;
+        }
+        if (it.style === 'badge') {
+          ctx.beginPath();
+          ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = '#fff';
+          ctx.stroke();
+          ctx.clip();
+        } else if (it.style === 'sticker') {
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = '#fff';
+          ctx.strokeRect(-size / 2, -size / 2, size, size);
+        }
+        ctx.drawImage(img, -size / 2, -size / 2, size, size);
+        ctx.restore();
+      }
+      return c.toDataURL('image/png');
+    }
+
+    document.getElementById('btnDownloadPng').onclick = async () => {
+      const url = await exportCompositeDataUrl();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '小窩擺放預覽.png';
+      a.click();
+      toast('已下載合成預覽圖');
+    };
+
+    // Navigation
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('view-' + tab.dataset.view).classList.add('active');
+        if (tab.dataset.view === 'community') renderCommunity();
+      };
+    });
+
+    // Publish
+    const publishModal = document.getElementById('publishModal');
+    let pendingPublishUrl = '';
+
+    document.getElementById('btnOpenPublish').onclick = async () => {
+      pendingPublishUrl = await exportCompositeDataUrl();
+      document.getElementById('publishPreview').src = pendingPublishUrl;
+      publishModal.showModal();
+    };
+
+    document.getElementById('btnConfirmPublish').onclick = () => {
+      const title = document.getElementById('pubTitle').value.trim() || '我的小窩擺放';
+      posts.unshift({
+        id: 'post-' + Date.now(),
+        title,
+        category: document.getElementById('pubCat').value,
+        author: document.getElementById('pubAuthor').value.trim() || '小窩旅人',
+        note: document.getElementById('pubNote').value.trim(),
+        image: pendingPublishUrl,
+        bg: state.bg,
+        likes: 0,
+        createdAt: Date.now(),
+        comments: []
+      });
+      savePosts();
+      publishModal.close();
+      document.querySelector('.nav-tab[data-view="community"]').click();
+      toast('已發佈到靈感廣場！');
+    };
+
+    // Community
+    const masonry = document.getElementById('masonry');
+    const sortSelect = document.getElementById('sortSelect');
+
+    document.querySelectorAll('#categoryChips .chip').forEach(ch => {
+      ch.onclick = () => {
+        document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
+        ch.classList.add('active');
+        activeCategory = ch.dataset.cat;
+        renderCommunity();
+      };
+    });
+
+    sortSelect.onchange = renderCommunity;
+
+    function renderCommunity() {
+      let list = posts.filter(p => activeCategory === '全部' || p.category === activeCategory);
+      list = [...list].sort((a, b) => sortSelect.value === 'likes' ? b.likes - a.likes : b.createdAt - a.createdAt);
+
+      masonry.innerHTML = '';
+      list.forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'post-card';
+        card.innerHTML = `
+          <img class="preview" src="${p.image}" alt="${p.title}" />
+          <div class="post-body">
+            <h4 class="post-title">${p.title}</h4>
+            <div class="post-meta">${p.author} · ${p.category}</div>
+            <div class="post-footer">
+              <button class="like-btn">❤️ ${p.likes}</button>
+              <button class="apply-btn">✨ 套用場景</button>
+            </div>
+          </div>
+        `;
+        card.querySelector('.preview').onclick = () => openDetail(p.id);
+        card.querySelector('.like-btn').onclick = () => {
+          p.likes += 1;
+          savePosts();
+          renderCommunity();
+        };
+        card.querySelector('.apply-btn').onclick = () => applyPostScene(p);
+        masonry.appendChild(card);
+      });
+    }
+
+    function applyPostScene(p) {
+      state.bg = p.bg || p.image;
+      saveState();
+      renderStage();
+      document.querySelector('.nav-tab[data-view="editor"]').click();
+      toast(`已套用「${p.title}」的場景`);
+    }
+
+    // Detail Modal
+    const detailModal = document.getElementById('detailModal');
+    function openDetail(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      activePostId = id;
+      document.getElementById('detailTitle').textContent = p.title;
+      document.getElementById('detailImg').src = p.image;
+      document.getElementById('detailMeta').textContent = `作者：${p.author}｜分類：${p.category}`;
+      document.getElementById('detailNote').textContent = p.note || '（無備註）';
+      document.getElementById('detailLikeCount').textContent = p.likes;
+
+      const cBox = document.getElementById('detailComments');
+      cBox.innerHTML = p.comments.length
+        ? p.comments.map(c => `<div class="comment-item"><strong>${c.author}：</strong>${c.text}</div>`).join('')
+        : '<div style="color:var(--muted); font-size:0.88rem;">還沒有留言，搶先留第一則吧！</div>';
+
+      detailModal.showModal();
+    }
+
+    document.getElementById('detailLikeBtn').onclick = () => {
+      const p = posts.find(x => x.id === activePostId);
+      if (!p) return;
+      p.likes += 1;
+      savePosts();
+      openDetail(p.id);
+      renderCommunity();
+    };
+
+    document.getElementById('detailApplyBtn').onclick = () => {
+      const p = posts.find(x => x.id === activePostId);
+      if (!p) return;
+      detailModal.close();
+      applyPostScene(p);
+    };
+
+    document.getElementById('btnSendComment').onclick = () => {
+      const inp = document.getElementById('commentInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const p = posts.find(x => x.id === activePostId);
+      if (!p) return;
+      p.comments.push({ author: '我', text: txt });
+      inp.value = '';
+      savePosts();
+      openDetail(p.id);
+    };
+
+    // Init
+    renderGallery();
+    renderStage();
+    renderCommunity();
+  </script>
+</body>
+</html>
